@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<!--
+  Today, your way · prototype
+  Author: Samir Vijay Kumar
+  © 2026 Samir Vijay Kumar. All rights reserved.
+  Unofficial concept. Not affiliated with, or endorsed by, Target. No Target logos or brand assets.
+  Modes: ?embed=1 (inside the story page) · ?view=1..5 (open a moment) · postMessage {tyw:"go",step:1..5|"reset"}
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Today, your way · prototype · unofficial concept by Samir Vijay Kumar</title>
+<meta name="author" content="Samir Vijay Kumar">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23CC0000'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial' font-size='16' font-weight='700' fill='%23fff'%3ET%3C/text%3E%3C/svg%3E">
+<style>
+:root{--red:#CC0000;--red-d:#A30000;--red-l:#FDECEC;--ink:#333;--ink2:#666;--line:#E6E6E6;--bg:#F7F7F7;--ok:#008300;--ok-l:#E8F5E8;--amber:#B85C00;--amber-l:#FFF3E0;--r:12px;
+--font:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font:15px/1.4 var(--font);color:var(--ink);background:#EDEDED}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+
+/* shell: desktop shows a phone frame, phones and embed go full bleed */
+.shell{min-height:100%;display:flex;align-items:center;justify-content:center;gap:48px;padding:24px}
+.side{max-width:300px}
+.side h1{font-size:28px;line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
+.side p{color:var(--ink2);margin:0 0 14px}
+.side small{display:block;color:var(--ink2);font-size:12px;border-left:3px solid var(--line);padding-left:10px}
+.device{width:390px;height:844px;border-radius:48px;background:#111;padding:10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35)}
+.app{position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+body.full .shell,body.embed .shell{padding:0;display:block;height:100%}
+body.full .side,body.embed .side{display:none}
+body.full .device,body.embed .device{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none;background:#fff}
+body.full .app,body.embed .app{border-radius:0}
+
+/* header */
+.uc{font-size:10px;text-align:center;color:var(--ink2);padding:6px 0 4px;background:#fff;letter-spacing:.02em}
+.hd{padding:4px 16px 10px;background:#fff;border-bottom:1px solid var(--line)}
+.hd-top{display:flex;align-items:center;gap:10px}
+.hd-top .ttl{font-weight:700;font-size:17px}
+.hd-top .party{margin-left:auto;font-size:12px;font-weight:700;color:var(--red);background:var(--red-l);border-radius:99px;padding:4px 10px}
+.day{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.day::-webkit-scrollbar{display:none}
+.day button{flex:1;min-width:56px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 0;font-size:12px;font-weight:700;color:var(--ink2);transition:all .25s}
+.day button[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.day button.done{color:var(--ink)}
+.track{display:flex;gap:4px;margin:10px 0 0}
+.track i{flex:1;height:5px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}
+.track i::after{content:"";position:absolute;inset:0;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .6s ease}
+.track i.on::after{transform:scaleX(1)}
+.track-l{display:flex;justify-content:space-between;font-size:10px;color:var(--ink2);margin-top:4px}
+.track-l b{color:var(--ink)}
+
+/* body */
+.scr{flex:1;overflow-y:auto}
+.view{padding:16px 16px 130px;animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+h2{font-size:24px;line-height:1.15;margin:4px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--ink2);margin:0 0 14px;font-size:14px}
+.seg{display:flex;background:var(--bg);border-radius:99px;padding:4px;margin:0 0 12px}
+.seg button{flex:1;border:0;background:none;border-radius:99px;padding:8px 0;font-weight:700;font-size:13px;color:var(--ink2);transition:all .2s}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.th{width:46px;height:46px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.item .nm{font-size:14px;font-weight:700}
+.item .q{font-size:12px;color:var(--ink2)}
+.pill{margin-left:auto;font-size:11px;font-weight:700;border-radius:99px;padding:4px 9px;white-space:nowrap;background:var(--ok-l);color:var(--ok);transition:all .3s}
+.pill.warn{background:var(--amber-l);color:var(--amber)}
+.pill.flash{animation:fl .5s}
+@keyframes fl{50%{transform:scale(1.08)}}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:12px 0;background:#fff}
+.card.soft{background:var(--bg);border-color:var(--bg)}
+.card .k{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin-bottom:4px}
+.row{display:flex;align-items:center;gap:10px}
+.lnk{border:0;background:none;color:var(--red);font-weight:700;padding:0;text-decoration:underline;font-size:13px}
+.foot{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:24px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#fff 22%)}
+.foot .meta{font-size:12px;color:var(--ink2);text-align:center;margin-bottom:8px}
+.btn{display:block;width:100%;border:0;border-radius:99px;background:var(--red);color:#fff;font-weight:700;font-size:16px;padding:14px;transition:background .2s,transform .1s}
+.btn:hover{background:var(--red-d)}.btn:active{transform:scale(.98)}
+.btn2{display:block;width:100%;border:1.5px solid var(--ink);border-radius:99px;background:#fff;font-weight:700;font-size:15px;padding:12px;margin-top:8px}
+.btn[disabled]{background:#bbb}
+.photo{border-radius:var(--r);background:linear-gradient(160deg,#FFF8E6,#F5E6C8);height:170px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.photo .cap{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;border-radius:99px;padding:3px 9px}
+.who{display:flex;align-items:center;gap:10px;margin:12px 0 4px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--red-l);color:var(--red);font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.opt{border:1.5px solid var(--line);border-radius:var(--r);padding:12px;background:#fff;text-align:left;transition:all .2s}
+.opt[aria-pressed="true"]{border:2px solid var(--red);padding:11.5px;box-shadow:0 0 0 3px var(--red-l)}
+.opt b{display:block;font-size:15px;margin:2px 0}
+.opt span{font-size:12px;color:var(--ink2)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font-weight:700;font-size:13px}
+.chips button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+.ok{display:flex;gap:10px;align-items:flex-start;background:var(--ok-l);border-radius:var(--r);padding:12px;margin:12px 0;animation:pop .4s cubic-bezier(.3,1.6,.6,1) both}
+.ok .tick{width:24px;height:24px;border-radius:50%;background:var(--ok);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.ring{width:170px;height:170px;margin:12px auto 6px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .c b{font-size:34px;letter-spacing:-.02em}
+.ring .c span{font-size:12px;color:var(--ink2)}
+.spots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.spots button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 0;font-weight:700}
+.spots button[aria-pressed="true"]{border-color:var(--red);background:var(--red);color:#fff}
+.spots button:disabled{opacity:.35;cursor:not-allowed}
+.toggle{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);border-radius:var(--r);padding:12px;background:#fff;margin:12px 0}
+.toggle .sw{margin-left:auto;width:44px;height:26px;border-radius:99px;background:#ccc;position:relative;transition:background .2s;flex:none}
+.toggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle[aria-pressed="true"] .sw{background:var(--ok)}
+.toggle[aria-pressed="true"] .sw::after{transform:translateX(18px)}
+.search{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:99px;padding:11px 16px;font-size:15px;margin:6px 0 4px}
+.wrapup{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;text-align:center}
+.wrapup div{background:#fff;border-radius:10px;padding:10px 4px}
+.wrapup b{display:block;font-size:26px;color:var(--red)}
+.wrapup span{font-size:11px;color:var(--ink2)}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:18px 16px 24px;transform:translateY(100%);transition:transform .3s ease;z-index:6}
+.open .sheet-bg{opacity:1;pointer-events:auto}.open .sheet{transform:none}
+.sheet h3{margin:0 0 6px;font-size:18px}
+.toast{position:absolute;left:16px;right:16px;top:12px;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;font-size:13px;z-index:8;transform:translateY(-140%);transition:transform .35s ease}
+.toast.show{transform:none}
+.balloon{animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@media(max-width:860px){.side{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="side">
+    <h1>Today, your way</h1>
+    <p>One same-day order that bends with your day. Follow Priya's Saturday: a birthday party at 4, soccer practice that runs late, and candles she forgot.</p>
+    <p>Tap the times at the top to jump through the day.</p>
+    <small>Unofficial concept by Samir Vijay Kumar. Not affiliated with or endorsed by Target. No Target logos or brand assets. People, stores and prices are fictional.</small>
+  </div>
+  <div class="device"><div class="app" id="app">
+    <div class="uc">Unofficial concept · not affiliated with Target</div>
+    <header class="hd">
+      <div class="hd-top"><span class="ttl" id="ttl">Today's order</span><span class="party">🎈 Party at 4:00</span></div>
+      <nav class="day" aria-label="Priya's day" id="day"></nav>
+      <div id="trk"></div>
+    </header>
+    <main class="scr" id="scr"></main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="sheet-bg" id="sbg"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"></div>
+  </div></div>
+</div>
+<script>
+/* Today, your way · prototype logic · Author: Samir Vijay Kumar */
+(function(){
+var Q=new URLSearchParams(location.search);
+if(Q.get("embed")==="1")document.body.classList.add("embed");
+else if(matchMedia("(max-width:600px)").matches)document.body.classList.add("full");
+
+var TIMES=["9:00","11:30","1:00","2:40","3:30"],TITLES=["Today's order","Picking now","Plans change","Drive Up","Add to today"];
+var S; function reset(){S={step:1,mode:"drive",swap:null,change:"later",slot:"2:30",driveStage:0,coffee:false,spot:null,added:false,changes:0}}
+reset();
+var $=function(id){return document.getElementById(id)};
+var ITEMS=[["🎈","Balloons, 12 pk","Party supplies",1],["🍽️","Paper plates, 20 ct","Party supplies"],["🧃","Juice boxes, 2 × 10 pk","Grocery"],["🎁","Gift wrap, 3 rolls","Party supplies"],["🍪","Cookies, family size","Grocery"],["🧻","Napkins, 100 ct","Household"]];
+var PROMISE={drive:"Ready in 1 hr",pickup:"Ready in 1 hr",deliver:"Home by 11:45"};
+var META={drive:"Drive Up · ready by 10:15 · free",pickup:"Order Pickup · ready by 10:15 · free",deliver:"Same-day delivery · by 11:45 · $0 with membership"};
+
+function toast(t){var el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove("show")},2600)}
+function sheet(html){var a=$("app");$("sheet").innerHTML=html;a.classList.add("open");var b=$("sheet").querySelector("button");if(b)b.focus()}
+function closeSheet(){$("app").classList.remove("open")}
+$("sbg").onclick=closeSheet;
+
+function header(){
+  $("ttl").textContent=TITLES[S.step-1];
+  $("day").innerHTML=TIMES.map(function(t,i){return '<button data-go="'+(i+1)+'"'+(S.step===i+1?' aria-current="true"':'')+(i+1<S.step?' class="done"':'')+'>'+t+'</button>'}).join("");
+  var st=S.step===1?0:S.step===2?2:S.step===5&&S.added?4:3;
+  if(S.step===4&&S.driveStage>=3)st=4;
+  var L=["Placed","Picking","Ready","Done"];
+  $("trk").innerHTML=S.step===1?'':'<div class="track">'+[1,2,3,4].map(function(n){return '<i class="'+(n<=st?'on':'')+'"></i>'}).join("")+'</div><div class="track-l">'+L.map(function(l,i){return i+1===st?'<b>'+l+'</b>':'<span>'+l+'</span>'}).join("")+'</div>';
+}
+
+var V={};
+V[1]=function(){
+  return '<p class="sub" style="margin:0">Saturday · 9:00 am</p><h2>Party at 4. Here\'s when it all gets to you.</h2>'+
+  '<div class="seg" role="group" aria-label="How you\'ll get it">'+[["drive","Drive Up"],["pickup","Pickup"],["deliver","Delivery"]].map(function(m){return '<button data-mode="'+m[0]+'" aria-pressed="'+(S.mode===m[0])+'">'+m[1]+'</button>'}).join("")+'</div>'+
+  ITEMS.map(function(it){return '<div class="item"><div class="th" aria-hidden="true">'+it[0]+'</div><div><div class="nm">'+it[1]+'</div><div class="q">'+it[2]+'</div></div>'+(it[3]?'<span class="pill warn">Low stock · swap OK</span>':'<span class="pill">'+PROMISE[S.mode]+'</span>')+'</div>'}).join("")+
+  '<div class="card soft"><div class="k">If something\'s low</div><div class="row"><div style="flex:1">Closest match, same price or less. You\'ll see a photo first.</div><button class="lnk" data-act="rule">Edit</button></div></div>'+
+  '<div class="foot"><div class="meta">'+META[S.mode]+'</div><button class="btn" data-act="place">Place today\'s order</button></div>';
+};
+V[2]=function(){
+  var done=S.swap;
+  return '<p class="sub" style="margin:0">11:30 am · 5 of 6 items picked</p><h2>'+(done?'Sorted. Balloons are in.':'Balloons are out here.')+'</h2>'+
+  '<div class="who"><div class="av">J</div><div><b>Jess</b> is picking your order<br><span class="sub" style="font-size:12px">Found the closest match. Your call.</span></div></div>'+
+  '<div class="photo"><svg width="170" height="150" viewBox="0 0 170 150" aria-hidden="true"><g class="balloon"><ellipse cx="60" cy="55" rx="30" ry="36" fill="#E3B23C"/><ellipse cx="105" cy="48" rx="30" ry="36" fill="#F0C75E"/><ellipse cx="85" cy="70" rx="28" ry="34" fill="#D9A227"/><path d="M60 91 Q66 120 80 145 M105 84 Q98 115 82 145 M85 104 L82 145" stroke="#999" fill="none"/></g></svg><span class="cap">📷 Jess, 11:28 · aisle E12</span></div>'+
+  (done?'<div class="ok"><span class="tick">✓</span><div>'+({approve:'<b>Gold balloons approved.</b> $0.50 back to your card.',other:'<b>Rainbow balloons it is.</b> Same price.',store:'<b>Your original balloons are coming</b> from the store 2 mi away. They join today\'s order at no extra cost.'})[S.swap]+'</div></div>'+
+    '<div class="foot"><button class="btn" data-go="3">Next: 1:00 pm</button></div>'
+  :'<p style="margin:12px 0 0"><b>Gold balloons, 12 pk</b> · $0.50 less than your pick</p>'+
+    '<div style="height:120px"></div><div class="foot"><button class="btn" data-act="approve">Approve swap</button><button class="btn2" data-act="other">Choose another</button><button class="btn2" data-act="store">Get originals from a store 2 mi away</button></div>');
+};
+V[3]=function(){
+  var done=S.changed;
+  return '<p class="sub" style="margin:0">1:00 pm · your order is ready</p><h2>Practice running late?</h2><p class="sub">Change how today\'s order gets to you. It\'s the same order, so there\'s nothing new to pay.</p>'+
+  '<div class="cmp"><button class="opt" data-ch="later" aria-pressed="'+(S.change==="later")+'"><span>Keep Drive Up, later</span><b>Pick up at '+S.slot+'</b><span>Free · on your way home</span></button>'+
+  '<button class="opt" data-ch="deliver" aria-pressed="'+(S.change==="deliver")+'"><span>Change to delivery</span><b>Home by 3:15</b><span>$0 with membership</span></button></div>'+
+  (S.change==="later"?'<div class="k" style="font-size:11px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 8px">Drive Up time</div><div class="chips">'+["2:00","2:30","3:00","3:30"].map(function(t){return '<button data-slot="'+t+'" aria-pressed="'+(S.slot===t)+'">'+t+'</button>'}).join("")+'</div>':'')+
+  '<div class="card soft"><div class="k">Before → after</div>Drive Up at 2:00 → '+(S.change==="later"?'Drive Up at '+S.slot:'Delivery by 3:15')+'<br><span class="sub" style="font-size:12px">Party at 4:00 still on track ✓</span></div>'+
+  (done?'<div class="ok"><span class="tick">✓</span><div><b>Updated.</b> '+(S.change==="later"?'The team will have it ready at '+S.slot+'.':'A driver will bring it by 3:15.')+'</div></div><div class="foot"><button class="btn" data-go="'+(S.change==="later"?4:5)+'">Next: '+(S.change==="later"?'2:40 pm':'3:30 pm')+'</button>'+(S.change==="deliver"?'<button class="btn2" data-go="4">See Drive Up anyway</button>':'')+'</div>'
+  :'<div class="foot"><button class="btn" data-act="update">Update today\'s order</button></div>');
+};
+V[4]=function(){
+  var d=S.driveStage;
+  if(d===0)return '<p class="sub" style="margin:0">2:25 pm · ready for Drive Up</p><h2>Heading over?</h2><p class="sub">Tell the store when you leave. They\'ll time it so your order meets you at the car.</p>'+
+    '<button class="toggle" data-act="coffee" aria-pressed="'+S.coffee+'"><span class="th" aria-hidden="true">☕</span><span><b>Add a coffee?</b><br><span class="sub" style="font-size:12px">Optional · brought out with your order</span></span><span class="sw"></span></button>'+
+    '<div class="card soft"><div class="k">Your order</div>6 items · balloons swapped · bags in the trunk, no signature</div>'+
+    '<div class="foot"><button class="btn" data-act="omw">I\'m on my way</button></div>';
+  if(d===1)return '<p class="sub" style="margin:0">2:38 pm · ETA shared</p><h2>You\'re 2 min away.</h2><p class="sub">Pick an open spot when you pull in.</p>'+
+    '<div class="spots" role="group" aria-label="Drive Up spot">'+[1,2,3,4,5,6,7,8].map(function(n){var taken=n===1||n===2||n===6;return '<button data-spot="'+n+'"'+(taken?' disabled aria-label="Spot '+n+', taken"':'')+' aria-pressed="'+(S.spot===n)+'">'+n+'</button>'}).join("")+'</div>'+
+    (S.coffee?'<div class="card soft">☕ Coffee is being made, so it\'ll be hot.</div>':'')+
+    '<div class="foot"><button class="btn" data-act="here"'+(S.spot?'':' disabled')+'>'+(S.spot?'I\'m here · Spot '+S.spot:'Choose a spot')+'</button></div>';
+  if(d===2)return '<p class="sub" style="margin:0">2:40 pm · Spot '+S.spot+'</p><h2>Marcus is bringing it out.</h2>'+
+    '<div class="ring" role="timer" aria-live="off"><svg width="170" height="170"><circle cx="85" cy="85" r="74" stroke="#eee" stroke-width="12" fill="none"/><circle id="arc" cx="85" cy="85" r="74" stroke="#CC0000" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="465" stroke-dashoffset="0"/></svg><div class="c"><b id="cd">2:00</b><span>about</span></div></div>'+
+    '<div class="who" style="justify-content:center"><div class="av">M</div><div><b>Marcus</b> · 6 items'+(S.coffee?' + coffee':'')+'</div></div>'+
+    '<p class="sub" style="text-align:center">Pop the trunk when you see the red cart.</p>'+
+    '<div class="foot"><button class="btn2" data-act="skip">Skip the wait (demo)</button></div>';
+  return '<p class="sub" style="margin:0">2:42 pm · Spot '+S.spot+'</p><h2>All in your trunk.</h2>'+
+    '<div class="ok" style="font-size:15px"><span class="tick">✓</span><div><b>Handed over in 2 minutes.</b><br>6 items'+(S.coffee?' and a coffee':'')+'. Receipt is in the app.</div></div>'+
+    '<div class="card soft">Rate Marcus? <span style="float:right;letter-spacing:4px">☆☆☆☆☆</span></div>'+
+    '<div class="foot"><button class="btn" data-go="5">Next: 3:30 pm</button></div>';
+};
+V[5]=function(){
+  if(!S.added)return '<p class="sub" style="margin:0">3:30 pm · guests at 4</p><h2>Forgot something?</h2><p class="sub">Add it to today\'s order. A nearby store sends it the same day.</p>'+
+    '<div class="search" aria-label="Search">🔍 <span>birthday candles</span></div>'+
+    '<div class="item"><div class="th" aria-hidden="true">🕯️</div><div><div class="nm">Number candle "6"</div><div class="q">Store 2 mi away · in stock</div></div><span class="pill">By 4:15</span></div>'+
+    '<div class="item"><div class="th" aria-hidden="true">✨</div><div><div class="nm">Sparkler candles, 12 ct</div><div class="q">Store 2 mi away · in stock</div></div><span class="pill">By 4:15</span></div>'+
+    '<div class="card soft"><div class="k">Joins today\'s order</div>Local delivery from the nearest store · <b>$0 extra</b>. Today\'s order already covers it.</div>'+
+    '<div class="foot"><button class="btn" data-act="add">Add to today</button></div>';
+  return '<p class="sub" style="margin:0">3:31 pm</p><h2>Candles on the way. Arriving by 4:15.</h2>'+
+    '<div class="ok"><span class="tick">✓</span><div><b>Added to today\'s order.</b> A local driver picks them up at 3:50.</div></div>'+
+    '<div class="card soft"><div class="k">Priya\'s Saturday</div><div class="wrapup"><div><b>1</b><span>order</span></div><div><b>'+Math.max(S.changes,3)+'</b><span>changes</span></div><div><b>0</b><span>extra trips</span></div></div></div>'+
+    '<p class="sub" style="text-align:center;margin-top:16px">Plans changed three times. The order changed with them.</p>'+
+    '<div class="foot"><button class="btn2" data-act="restart">Start the day again</button></div>';
+};
+
+var timer;
+function render(){
+  clearInterval(timer);
+  header();
+  var old=$("app").querySelector(":scope>.foot");if(old)old.remove();
+  $("scr").innerHTML='<div class="view">'+V[S.step]()+'</div>';
+  var f=$("scr").querySelector(".foot");if(f)$("app").appendChild(f);
+  $("scr").scrollTop=0;
+  if(S.step===4&&S.driveStage===2)countdown();
+}
+function countdown(){
+  var t=120,arc=$("arc"),cd=$("cd"),fast=matchMedia("(prefers-reduced-motion:reduce)").matches?60:12;
+  timer=setInterval(function(){t-=1;if(!cd){clearInterval(timer);return}
+    cd.textContent=Math.floor(t/60)+":"+("0"+t%60).slice(-2);arc.setAttribute("stroke-dashoffset",465*(1-t/120));
+    if(t<=0){clearInterval(timer);S.driveStage=3;render()}},1000/fast);
+}
+function go(n){closeSheet();S.step=n;
+  if(n>=2&&!S.placed)S.placed=true;
+  if(n===4&&S.driveStage>=2&&S.driveStage<3)S.driveStage=0;
+  render()}
+
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.go){go(+b.dataset.go);return}
+  if(b.dataset.mode){S.mode=b.dataset.mode;render();document.querySelectorAll(".pill:not(.warn)").forEach(function(p){p.classList.add("flash")});return}
+  if(b.dataset.ch){S.change=b.dataset.ch;S.changed=false;render();return}
+  if(b.dataset.slot){S.slot=b.dataset.slot;S.changed=false;render();return}
+  if(b.dataset.spot){S.spot=+b.dataset.spot;render();return}
+  if(b.dataset.pick){S.swap="other";S.changes++;closeSheet();render();toast("Swap approved. Jess is adding it now.");return}
+  switch(b.dataset.act){
+    case"place":toast("Order placed. We'll message you if anything changes.");setTimeout(function(){go(2)},900);break;
+    case"rule":sheet('<h3 id="sh-t">If something\'s low</h3><p class="sub">Pick what the team should do.</p><div class="chips"><button aria-pressed="true">Closest match, same price or less</button><button aria-pressed="false">Ask me every time</button><button aria-pressed="false">Leave it out</button></div><button class="btn" style="margin-top:16px" data-act="close">Done</button>');break;
+    case"close":closeSheet();break;
+    case"approve":S.swap="approve";S.changes++;render();toast("Swap approved. Jess is adding it now.");break;
+    case"other":sheet('<h3 id="sh-t">Other balloons in stock</h3><p class="sub">Both in aisle E12, photos from Jess.</p><div class="item"><div class="th">🎈</div><div><div class="nm">Rainbow balloons, 12 pk</div><div class="q">Same price</div></div><button class="lnk" data-pick="1" style="margin-left:auto">Pick</button></div><div class="item"><div class="th">🎉</div><div><div class="nm">Number "6" foil balloon</div><div class="q">+$1.00</div></div><button class="lnk" data-pick="2" style="margin-left:auto">Pick</button></div><button class="btn2" data-act="close">Cancel</button>');break;
+    case"store":S.swap="store";S.changes++;render();toast("Originals are coming from the store 2 mi away.");break;
+    case"update":S.changed=true;S.changes++;render();toast("Today's order updated. Nothing new to pay.");break;
+    case"coffee":S.coffee=!S.coffee;render();break;
+    case"omw":S.driveStage=1;render();toast("ETA shared with the store.");break;
+    case"here":S.driveStage=2;render();break;
+    case"skip":S.driveStage=3;render();break;
+    case"add":S.added=true;S.changes=Math.max(S.changes,2)+1;render();toast("Added. Candles arrive by 4:15.");break;
+    case"restart":reset();render();break;
+  }
+});
+addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet()});
+addEventListener("message",function(e){if(e.origin!==location.origin||!e.data||e.data.tyw!=="go")return;
+  if(e.data.step==="reset"){reset();render();return}var n=+e.data.step;if(n>=1&&n<=5)go(n)});
+var v=+Q.get("view");if(v>=1&&v<=5)S.step=v;
+render();
+})();
+</script>
+</body>
+</html>
